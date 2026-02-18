@@ -10,10 +10,10 @@
     <!-- 1. 引入清单文件 -->
     <link rel="manifest" href="manifest.json">
 
-    <!-- 2. 安卓/Chrome 主题色 -->
+    <!-- 2. 安卓/Chrome 主题色 (让状态栏颜色和你的版头一致) -->
     <meta name="theme-color" content="#f0f2f5">
 
-    <!-- 3. iOS/Safari 专用配置 -->
+    <!-- 3. iOS/Safari 专用配置 (苹果需要单独写) -->
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="IDIC实验室">
@@ -43,8 +43,158 @@
             z-index: 1000;
             display: none;
         }
-        /* ... 其他样式保持不变 ... */
+
+        .context-menu-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 14px;
+            border-radius: 5px;
+        }
+
+        .context-menu-item:hover {
+            background-color: #f0f0f0;
+        }
+
+        .quoted-message-display {
+            display: block;
+            background-color: rgba(0, 0, 0, 0.05);
+            padding: 6px 10px;
+            margin: -2px -2px 8px;
+            border-radius: 8px 8px 0 0;
+            font-size: 13px;
+            color: #555;
+            border-left: 3px solid var(--global-theme-color);
+        }
+
+        .quoted-message-display .sender-name {
+            font-weight: bold;
+        }
+
+        .quoted-message-display .message-snippet {
+            display: block;
+            opacity: 0.8;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 200px;
+        }
+
+        .reply-indicator {
+            background-color: #f0f4f8;
+            padding: 5px 10px;
+            font-size: 12px;
+            color: #333;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .reply-indicator-text {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .cancel-reply-btn {
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            padding: 0 5px;
+        }
+
+        .message-recalled {
+            color: #888;
+            font-size: 12px;
+            text-align: center;
+            padding: 10px 0;
+            width: 100%;
+        }
+
+        .recalled-edit-btn {
+            color: #3B83A2;
+            cursor: pointer;
+            margin-left: 5px;
+        }
     </style>
+    <link rel="stylesheet" href="style.css">
+    <!-- ▼▼▼ 【【【全新：引入flatpickr日历样式】】】 ▼▼▼ -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <style>
+        /* 【【【全新：关闭按钮居中校准补丁】】】 */
+        .close-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            padding-bottom: 2px;
+        }
+
+        /* 【【【全新：沿海影响滑块布局修复补丁】】】 */
+        .slider-container {
+            display: flex;
+            /* 1. 开启Flexbox布局，让内部元素横向排列 */
+            align-items: center;
+            /* 2. 让所有元素在垂直方向上居中对齐 */
+            gap: 10px;
+            /* 3. 在文字和滑块之间增加一点间距 */
+        }
+
+        /* 【【【全新：内陆/沿海文字强制不换行补丁】】】 */
+        .slider-container span {
+            white-space: nowrap;
+            /* 魔法！命令文字不允许内部换行 */
+        }
+    </style>
+    <!-- ▼▼▼ 【【【终极阴影清除补丁：直接写在HTML里，优先级最高】】】 ▼▼▼ -->
+    <style>
+        /* 1. 锁定核心容器，清除所有类型的阴影和装饰 */
+        html body #app-container {
+            /* 清除外阴影和内阴影 */
+            box-shadow: none !important;
+            -webkit-box-shadow: none !important;
+
+            /* 清除滤镜阴影 (Drop Shadow) */
+            filter: none !important;
+            -webkit-filter: none !important;
+
+            /* 清除背景图片 (防止是渐变背景伪装的阴影) */
+            background-image: none !important;
+
+            /* 清除顶部边框 */
+            border-top: none !important;
+
+            /* 【核弹】物理切割顶部 1px，不管是什么阴影，物理上切掉它 */
+            clip-path: inset(1px 0 0 0) !important;
+            -webkit-clip-path: inset(1px 0 0 0) !important;
+
+            /* 确保背景色透明，防止叠加 */
+            background-color: transparent !important;
+        }
+
+        /* 2. 清除容器的“前后伪元素” (很多阴影是写在 ::before 里的) */
+        html body #app-container::before,
+        html body #app-container::after {
+            display: none !important;
+            content: none !important;
+            width: 0 !important;
+            height: 0 !important;
+            opacity: 0 !important;
+            box-shadow: none !important;
+        }
+
+        /* 3. 针对登录页面的特殊清除 */
+        html body #login-view {
+            box-shadow: none !important;
+            border: none !important;
+            filter: none !important;
+        }
+
+        /* 4. 清除可能存在的顶部空容器 */
+        #app-wrapper {
+            display: none !important;
+        }
+    </style>
+    <!-- ▲▲▲▲▲ 补丁结束 ▲▲▲▲▲ -->
     <!-- 引入 pako 压缩库 -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pako/2.1.0/pako.min.js"></script>
 
@@ -53,20 +203,41 @@
 <style>
     #global-toast {
         border-radius: 12px;
+        /* 让所有四个角都变成12像素的圆角 */
     }
 </style>
 <!-- 【【【全新：总结模式弹窗按钮居中补丁】】】 -->
 <style>
     .mode-select-buttons {
         display: flex;
+        /* 1. 开启Flexbox布局，把它变成一个智能容器 */
         flex-direction: column;
+        /* 2. 命令里面的按钮垂直堆叠 */
         align-items: center;
+        /* 3. 【核心】命令所有按钮在水平方向上向中轴线看齐！*/
         gap: 15px;
+        /* 4. 在两个按钮之间增加一点舒适的间距 */
         margin-top: 25px;
+        /* 5. 让按钮离上面的说明文字远一点 */
     }
 </style>
 
 <body>
+    <!-- 门禁系统弹窗 -->
+    <!-- 门禁系统弹窗 -->
+<div id="auth-overlay"
+    style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000; z-index: 99999; display: flex; flex-direction: column; justify-content: center; align-items: center; color: white; display: none !important;">
+        <div
+            style="text-align: center; max-width: 300px; padding: 20px; background: rgba(255,255,255,0.1); border-radius: 12px; backdrop-filter: blur(10px);">
+            <h2 style="margin-bottom: 20px;">🔒 请输入激活码</h2>
+            <p style="font-size: 12px; color: #aaa; margin-bottom: 20px;">本站为私密站点，实行一机一码制。<br>请联系管理员获取激活码。</p>
+            <input type="text" id="auth-code-input" placeholder="输入激活码"
+                style="width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #555; background: #222; color: white; margin-bottom: 15px; text-align: center; font-size: 16px;">
+            <button id="auth-submit-btn"
+                style="width: 100%; padding: 12px; background: #5097CD; color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">验证并绑定</button>
+            <p id="auth-error-msg" style="color: #ff4d4f; font-size: 13px; margin-top: 10px; display: none;"></p>
+        </div>
+    </div>
     <div id="app-wrapper"></div>
     <!-- ▼▼▼▼▼ 【全新】侧滑菜单 (个人中心) ▼▼▼▼▼ -->
     <div id="side-menu" class="side-menu">
